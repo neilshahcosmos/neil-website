@@ -9,15 +9,18 @@
 
 <style>
     .starfield {
-        position: absolute;
+        position: fixed;
         inset: 0;
         width: 100%;
-        min-height: 100%;
-        display: block;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
     }
 </style>
 
 <script>
+    const star_density = 1.00 / 2000.00;
+
     const canvas = document.querySelectorAll<HTMLCanvasElement>('canvas.starfield')[0];
     const context = canvas.getContext('2d')!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -66,12 +69,12 @@
         canvas.height = height * pixel_ratio;
         context.setTransform(pixel_ratio, 0, 0, pixel_ratio, 0, 0);
 
-        const num = Math.round((width * height) / 2600);
+        const num = Math.round((width * height) * star_density);
         stars = Array.from({length: num}, () => {
             const z = Math.random() ** 2;
             return {
                 x: Math.random() * width,
-                y: Math.random() * height,
+                y: Math.pow(Math.random(), 2.00) * height,
                 depth: z,
                 radius: 1.00 + 1.50 * z,
                 tw: Math.random() * 2 * Math.PI,
@@ -79,6 +82,10 @@
                 hue: hues[(Math.random() * hues.length) | 0]
             };
         });
+
+        if (reduce) {
+            draw(0);
+        }
     }
 
     function draw(t: number) {
@@ -138,7 +145,7 @@
             shoot.life -= 0.01;
             if (shoot.life <= 0) {
                 shoot = null;
-                next_shoot = t + 100 + 1000 * Math.random();
+                next_shoot = t + 100 + 100 * Math.random();
             }
         }
     }

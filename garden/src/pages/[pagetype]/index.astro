@@ -1,29 +1,32 @@
 ---
+import type { GetStaticPaths } from "astro";
 import Base from '../../layouts/base.astro'
 import Card from '../../components/card.astro'
-import { getCollection } from 'astro:content';
+import { entries, PAGE_TYPES, PAGE_TYPE_LABEL, type PageType } from '../../lib/garden'
 
-const thoughts = await getCollection('thoughts');
-const sorted_thoughts = thoughts.sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+export function getStaticPaths() {
+    return PAGE_TYPES.map((pagetype) => ({ params: { pagetype } }));
+}
+
+const page_type = Astro.params.pagetype as PageType;
+const entries_list = await entries(page_type);
+const label = PAGE_TYPE_LABEL[page_type];
 ---
 
-<Base title="Thoughts" description='Short, loose notes on things I am still figuring out.'>
+<Base title={label.many} description={label.blurb}>
     <div class="wrap page">
         <header class="page-head">
             <p class="eyebrow">The garden</p>
-            <h1>Thoughts</h1>
-            <p class="lede">Short, loose notes on things I am still figuring out.</p>
+            <h1>{label.many}</h1>
+            <p class="lede">{label.blurb}</p>
         </header>
         {
-            sorted_thoughts.length === 0 ? (
+            entries_list.length === 0 ? (
                 <p class="empty">Nothing here yet! The first thought is still a cloud of gas</p>
             ) : (
                 <div class:list={['list', `list-feature`]}>
                     {
-                        sorted_thoughts.map((e) => 
-                        <Card entry={e}/>)
+                        entries_list.map((e) => <Card entry={e}/>)
                     }
                 </div>
             )

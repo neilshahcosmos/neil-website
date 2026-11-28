@@ -3,6 +3,8 @@ import '@fontsource-variable/fraunces';
 import '@fontsource/jetbrains-mono/400.css';
 import { pathHasLocale } from 'astro:i18n';
 import '../styles/global.css'
+
+import Starfield from '../components/starfield.astro';
 import Brand from '../../public/brand.svg'
 
 interface Props {
@@ -10,14 +12,14 @@ interface Props {
   description?: string;
   image?: string;
   stage?: string;
-  kind?: string;
+  page_type?: string;
 }
 const {
     title,
     description = "Neil Shah's digital garden: notes on mathematics and physics",
     image = '/images/og-default.jpg',
     stage,
-    kind
+    page_type
 } = Astro.props;
 const fulltitle = title ? `${title} · Neil Shah` : "Neil Shah"
 
@@ -39,12 +41,16 @@ const path = Astro.url.pathname;
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="Neil Shah's digital garden: notes on mathematics and physics" />
+        <meta name="description" content={description} />
+        <meta  property="og:image" content={new URL(image, Astro.site)} />
+        {stage && <meta name="garden:stage" content={stage} />}
+        {page_type && <meta name="garden:pagetype" content={page_type} />}
         <title>{fulltitle}</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     </head>
 
     <body>
+        <Starfield />
         <header class="site-header">
             <div class="wrap header-inner">
                 <a class="brand" href="/" aria-label="Neil Shah Home">
@@ -70,29 +76,32 @@ const path = Astro.url.pathname;
         <main id="main">
             <slot />
         </main>
-
-        <footer class="site-footer">
-            <div class="wrap footer-inner">
-                <div>
-                    <p class="footer-title">Neil Shah</p>
-                    <p class="muted">A digital garden!</p>
-                </div>
-                <ul class="footer-links">
-                    <li><a href="/garden/">Garden</a></li>
-                    <li><a href="/essays/">Essays</a></li>
-                    <li><a href="/thoughts/">Thoughts</a></li>
-                    <li><a href="/notes/">Math</a></li>
-                    <li><a href="/projects/">Projects</a></li>
-                    <li><a href="/reviews/">Reviews</a></li>
-                    <li><a href="/about/">About</a></li>
-                </ul>
-            </div>
-        </footer>
-
-        <script>
-            /* Placeholder */
-        </script>
     </body>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <div>
+                <p class="footer-title">Neil Shah</p>
+                <p class="muted">A digital garden!</p>
+            </div>
+            <ul class="footer-links">
+                {
+                    nav.map((n) => (
+                        <li>
+                            <a href={n.href}>
+                                {n.label}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        /* Placeholder */
+    </script>
+
     <style>
         /* * {
             border: 1px solid red;

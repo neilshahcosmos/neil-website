@@ -6,40 +6,73 @@
  */
 
 import "../styles/global.css";
-import { get_url_from_entry, fmt_date, PAGE_TYPE_LABEL, type Entry  } from '../lib/garden';
+import { 
+    get_url_from_entry, 
+    fmt_date, 
+    type Entry,
+    PAGE_TYPE_LABEL 
+} from '../lib/garden';
 
 import Badge from './badge.astro';
+import Rating from './rating.astro'
 
 interface Props {
     entry: Entry;
+    variant?: 'feature' | 'row' | 'review' | 'math';
     show_page_type?: boolean
 };
 const {
     entry,
+    variant = 'feature',
     show_page_type,
 } = Astro.props;
 
-const data = entry.data as any;
+const data = entry.data;
 const href = get_url_from_entry(entry);
 const page_type_label = PAGE_TYPE_LABEL[entry.collection].one;
 ---
 
-<a class="card" href={href} data-preview>
-    <div class="card-cover">
-        {data.cover ? <img src={data.cover} alt="" loading="lazy" /> : <div class="cover-fallback"></div>}
-    </div>
-    <div class="card-body">
-        <div class="card-meta">
-            <span class="eyebrow">{fmt_date(data.date)}</span>
-            <Badge stage={data.stage} />
+{variant === 'row' && (
+    <a class="row" href={href} data-preview>
+        <Badge stage={data.stage} compact />
+        <span class="row-title">{data.title}</span>
+        {show_page_type && <span class="eyebrow">{page_type_label}</span>}
+    </a>
+)}
+
+{variant === 'review' && (
+    <a class="review" href={href} data-preview>
+        <div class="review-head">
+            {'film' in data && <span class="review-film">{data.film}</span>}
+            {'year' in data && <span class="review-year">{data.year}</span>}
         </div>
-        <h3 class="card-title">{data.title}</h3>
-        {data.subtitle && <p class="subtitle">{data.subtitle}</p>}
-        <p class="card-desc">{data.description}</p>
-    </div>
-</a>
+        {'rating' in data && <Rating value={data.rating} />}
+        <p class="desc">{data.description}</p>
+        {data.example && (
+            <span class="example-tag">Example</span>
+        )}
+    </a>
+)}
+
+{variant === 'feature' && (
+    <a class="card" href={href} data-preview>
+        <div class="card-cover">
+            {data.cover ? <img src={data.cover} alt="" loading="lazy" /> : <div class="cover-fallback"></div>}
+        </div>
+        <div class="card-body">
+            <div class="card-meta">
+                <span class="eyebrow">{fmt_date(data.date)}</span>
+                <Badge stage={data.stage} />
+            </div>
+            <h3 class="card-title">{data.title}</h3>
+            {'subtitle' in data && data.subtitle && <p class="card-subtitle">{data.subtitle}</p>}
+            <p class="card-desc">{data.description}</p>
+        </div>
+    </a>
+)}
 
 <style>
+    /* general */
     .card {
         position: relative;
         display: flex;
@@ -108,5 +141,31 @@ const page_type_label = PAGE_TYPE_LABEL[entry.collection].one;
         color: var(--muted);
         font-size: 0.95rem;
         line-height: 1.50;
+    }
+    .card h3 {
+        font-size: var(--font-size-1);
+        margin: 0;
+    }
+
+    /* rows */
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 0.90rem;
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-family: var(--font-display);
+        font-size: 1.10rem;
+        line-height: 1.30;
+        transition: background 0.20s, transform 0.20s;
+    }
+    .row:hover {
+        background: var(--surface-hover);
+        transform: translateX(5.00px);
+    }
+    .row-title {
+        flex: 1;
     }
 </style>

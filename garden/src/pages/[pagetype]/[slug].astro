@@ -1,20 +1,20 @@
 ---
-import type { GetStaticPaths } from "astro";
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import Base from '../../layouts/base.astro'
-import { fmt_date } from "../../lib/garden";
+import Rating from '../../components/rating.astro'
+import { all_entries, fmt_date } from "../../lib/garden";
 
 export async function getStaticPaths() {
-    const posts = await getCollection('thoughts');
-    return posts.map((post) => ({
-        params: { slug: post.id }, // Matches [slug].astro
-        props: { post }, // Passes full entry to Astro.props
+    const entries = await all_entries();
+    return entries.map((entry) => ({
+        params: { pagetype: entry.collection, slug: entry.id }, // Matches [slug].astro
+        props: { entry }, // Passes full entry to Astro.props
     }));
 }
 
-const { post } = Astro.props;
-const data = post.data
-const { Content } = await render(post);
+const { entry } = Astro.props;
+const data = entry.data
+const { Content } = await render(entry);
 ---
 
 <Base title={data.title} description={data.description} image={data.cover}>
@@ -29,6 +29,14 @@ const { Content } = await render(post);
             <header class="entry-head">
                 <a class="eyebrow" href="/thoughts/">Thought</a>
                 <h1>{data.title}</h1>
+
+                {entry.collection === 'reviews' && 'rating' in data && (
+                    <p class="film-meta">
+                        <Rating value={data.rating} size={20} />
+                        <span>{data.year}{data.director && ` · dir. ${data.director}`}</span>
+                    </p>
+                )}
+
                 <p class="description">{data.description}</p>
                 <div class="meta">
                     <span class="dates">
@@ -36,6 +44,7 @@ const { Content } = await render(post);
                     </span>
                 </div>
             </header>
+            
             <div class="prose">
                 <Content />
             </div>
@@ -44,8 +53,27 @@ const { Content } = await render(post);
 </Base>
 
 <style>
+    .cover {
+        position: relative;
+        height: clamp(220px, 42vh, 440px);
+        overflow: hidden;
+    }
+    .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .cover-fade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgba(6.00, 6.00, 15.00, 0.10), rgba(6.00, 6.00, 15.00, 0.35) 60%, var(--bg));
+    }
     .entry-inner {
         padding-top: 4rem;
+    }
+    .entry-inner.has-cover {
+        margin-top: -10.00rem;
+        position: relative;
     }
     .description {
         font-size: var(--font-size-1);

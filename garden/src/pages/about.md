@@ -12,5 +12,5 @@ and writing down what I learn as I go.
 This site is my **digital garden**: a place for ideas at every stage of growth rather than 
 a feed of polished posts. You'll find:
 
-- **[Math notes](/notes/)** : carreful, worked notes on Abstract Algebra, Lie Theory, and QFT
+- **[Math notes](/notes/)** : careful, worked notes on Abstract Algebra, Lie Theory, and QFT
 - **[Essays](/essays/)** : longer arguments and shorter musings

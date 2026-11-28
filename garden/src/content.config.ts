@@ -23,6 +23,7 @@ const common = {
     updated: z.coerce.date().optional(),
     stage: z.enum(STAGES).default('nebula'),
     cover: z.string().optional(),
+    example: z.boolean().default(false)
 }
 
 const essays = defineCollection({
@@ -64,6 +65,11 @@ const reviews = defineCollection({
     }),
     schema: z.object({ 
         ...common,
+        stage: z.enum(STAGES).default('star'),
+        film: z.string(),
+        year: z.number(),
+        director: z.string().optional(),
+        rating: z.number().min(0).max(10),
     }),
 });
 

@@ -1,118 +1,327 @@
 ---
 import Base from '../layouts/base.astro'
 import Starfield from '../components/starfield.astro'
+import BadgeIcon from '../components/badgeicon.astro'
 import Card from '../components/card.astro'
-import { fmt_date } from '../lib/garden';
+import MathCard from '../components/mathcard.astro'
 
-const today = new Date();
+import { 
+    entries,
+    math_notes,
+    STAGES, 
+    STAGE_INFO, 
+    PAGE_TYPE_LABEL 
+} from '../lib/garden';
+
+const essays = (await entries('essays')).slice(0, 3);
+const thoughts = (await entries('thoughts')).slice(0, 3);
+const projects = (await entries('projects')).slice(0, 3);
+const reviews = (await entries('reviews')).slice(0, 3);
+const notes = math_notes().slice(0, 4);
 ---
 
 <Base>
-	<section class="hero">
-		<Starfield />
-		<div class="wrap hero-inner">
-			<p class="eyebrow hero-eyebrow">neilshahcosmos · a digital garden</p>
-			<h1>
-				My journey to better understand the <em>mathematical foundation</em> of the universe!
-			</h1>
-			<p class="hero-desc">
-				Notes on Abstract Algebra, Lie theory, and Quantum Field Theory, alongside essays and thoughts,
-				code, games, and films. Everything grows slowly, like stars condensing!
-			</p>
-			<div class="hero-links">
-				<a class="btn btn-primary" href="/garden/">Explore the garden</a>
-				<a class="btn" href="/notes/">Math &amp; physics notes</a>
-			</div>
-		</div>
-	</section>
+    <section class="hero">
+        <!-- <div class="glow glow-a"></div> -->
+        <!-- <div class="glow glow-b"></div> -->
+        <div class="wrap hero-inner">
+            <p class="eyebrow hero-eyebrow">neilshahcosmos · a digital garden</p>
+            <h1>
+                My journey to better understand the <em>mathematical foundation</em> of the universe!
+            </h1>
+            <p class="hero-desc">
+                Notes on Abstract Algebra, Lie theory, and Quantum Field Theory, alongside essays and thoughts,
+                code, games, and films. Everything grows slowly, like stars condensing!
+            </p>
+            <div class="hero-links">
+                <a class="btn btn-primary" href="/garden/">Explore the garden</a>
+                <a class="btn" href="/notes/">Math &amp; physics notes</a>
+            </div>
+        </div>
+    </section>
 
-	<section class="wrap section">
-		<header class="section-head">
-			<div>
-				<h2>Cards!</h2>
-			</div>
-		</header>
-		<div class="grid">
-		</div>
-	</section>
+    <section class="wrap stages-intro">
+        <div class="stages-text">
+            <h2>How this garden grows!</h2>
+            <p>
+                This is a "digital garden", a collection of ideas at different stages of formation:
+                some are still loose clouds (nebulas), some are still collapsing into shape (protostars), 
+                and a few have settled into something concrete (stars). Each page is labeled with where 
+                it is in this star cycle.
+            </p>
+        </div>
+        <ol class="stages">
+            {STAGES.map((stage) => (
+                <li class={`stage stage-${stage}`}>
+                    <BadgeIcon stage={stage} size={34} />
+                    <div>
+                        <strong>{STAGE_INFO[stage].label}</strong>
+                        <span>{STAGE_INFO[stage].blurb}</span>
+                    </div>
+                </li>
+            ))}
+        </ol>
+    </section>
 
-	<style>
-		.hero {
-			position: relative;
-			min-height: min(80vh, 800px);
-			display: flex;
-			align-items: center;
-			overflow: hidden;
-			margin-top: -1px;
-		}
-		.hero h1 {
-			font-size: var(--font-size-5);
-			font-weight: 400;
-			max-width: 32ch;
-			line-height: 1.05;
-			letter-spacing: -0.02em;
-			margin-bottom: 1.6rem;
-		}
-		.hero h1 em {
-			font-style: italic;
-			background: linear-gradient(100deg, #e5cfff 10%, #c49af5 40%, #7fd8ea 75%, #ffd57e 100%);
-			background-clip: text;
-			color: transparent;
-		}
-		.hero-inner {
-			position: relative;
-			z-index: 1;
-			padding-block: 6rem;
-		}
-		.hero-eyebrow {
-			color: var(--nebula);
-			margin-bottom: 1.4rem;
-		}
-		.hero-desc {
-			max-width: 56ch;
-			font-size: var(--font-size-1);
-			color: var(--muted);
-			line-height: 1.5;
-			margin: 0 0 2rem;
-		}
-		.hero-links {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.8rem;
-		}
-		.btn {
-			display: inline-flex;
-			align-items: center;
-			padding: 0.75rem 1.35rem;
-			border-radius: 999px;
-			border: 1px solid var(--border-strong);
-			color: var(--text);
-			text-decoration: none;
-			font-weight: 500;
-			font-size: 0.95rem;
-			background: rgba(255, 255, 255, 0.03);
-			backdrop-filter: blur(6px);
-			transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-		}
-		.btn:hover {
-			background: rgba(255, 255, 255, 0.10);
-			color: #ffffff;
-			transform: translateY(-1px);
-		}
-		.btn-primary {
-			background: linear-gradient(135deg, rgba(196,154,245,0.9), rgba(127,140,240,0.9));
-			border-color: transparent;
-			color: #0b0718;
-		}
-		.btn-primary:hover {
-			background: linear-gradient(135deg, #d7b6ff, #9aa6ff); 
-			box-shadow: 0 0 30px rgba(196,154,245,0.45);
-			color: #0b0718;
-		}
-		.grid {
-			display: grid;
-			gap: 1.3rem;
-			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-		}
-	</style>
+    {essays.length > 0 && (
+        <section class="wrap section">
+            <header class="section-head">
+                <div>
+                    <h2>Essays</h2>
+                    <p>{PAGE_TYPE_LABEL.essays.blurb}</p>
+                </div>
+                <a class="more" href="/essays/">All Essays →</a>
+            </header>
+            <div class="grid grid-3">
+                {
+                    essays.map((e) => <Card entry={e} />)
+                }
+            </div>
+        </section>
+    )}
+
+    <section class="wrap section section-split">
+        {thoughts.length > 0 && (
+            <div>
+                <header class="section-head">
+                    <div>
+                        <h2>Thoughts</h2>
+                        <p>{PAGE_TYPE_LABEL.thoughts.blurb}</p>
+                    </div>
+                    <a class="more" href="/thoughts/">All Thoughts →</a>
+                </header>
+                <div class="rows">
+                    {thoughts.map((e) => <Card entry={e} variant="row" />)}
+                </div>
+            </div>
+        )}
+        {notes.length > 0 && (
+            <div>
+                <header class="section-head">
+                    <div>
+                        <h2>Math notes</h2>
+                        <p>Notes on the mathematical foundations of modern physics</p>
+                    </div>
+                    <a class="more" href="/notes/">All Math Notes →</a>
+                </header>
+                <div class="stack">
+                    {notes.map((n) => <MathCard note={n} />)}
+                </div>
+            </div>
+        )}
+    </section>
+
+    {projects.length > 0 && (
+        <section class="wrap section">
+            <header class="section-head">
+                <div>
+                    <h2>Projects &amp; Games</h2>
+                    <p>{PAGE_TYPE_LABEL.projects.blurb}</p>
+                </div>
+                <a class="more" href="/essays/">All Projects →</a>
+            </header>
+            <div class="grid grid-3">
+                {
+                    projects.map((e) => <Card entry={e} />)
+                }
+            </div>
+        </section>
+    )}
+
+    <style>
+        /* Hero: */
+        .hero {
+            position: relative;
+            min-height: min(80vh, 800px);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            margin-top: -1px;
+        }
+        .hero h1 {
+            font-size: var(--font-size-5);
+            font-weight: 400;
+            max-width: 32ch;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.6rem;
+        }
+        .hero h1 em {
+            font-style: italic;
+            background: linear-gradient(100deg, #e5cfff 10%, #c49af5 40%, #7fd8ea 75%, #ffd57e 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            /* italic glyphs overhang their box; pad it so the gradient covers the last letter */
+            padding-right: 0.1em;
+            margin-right: -0.1em;
+            -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+        }
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            padding-block: 6rem;
+        }
+        .hero-eyebrow {
+            color: var(--nebula);
+            margin-bottom: 1.4rem;
+        }
+        .hero-desc {
+            max-width: 56ch;
+            font-size: var(--font-size-1);
+            color: var(--muted);
+            line-height: 1.5;
+            margin: 0 0 2rem;
+        }
+        .hero-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+        }
+        .glow-a {
+            width: 40vw;
+            height: 40vw;
+            right: -15vw;
+            top: -20vw;
+            background: radial-gradient(circle, rgba(160.00, 90.00, 230.00, 0.32), transparent 65%);
+        }
+        .glow-b {
+            width: 25vw;
+            height: 25vw;
+            left: -10vw;
+            bottom: -15vw;
+            background: radial-gradient(circle, rgba(160.00, 90.00, 230.00, 0.32), transparent 65%);
+            animation: drift 32s ease-in-out infinite alternate-reverse;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.75rem 1.35rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(6px);
+            transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.10);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(196,154,245,0.9), rgba(127,140,240,0.9));
+            border-color: transparent;
+            color: #0b0718;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #d7b6ff, #9aa6ff); 
+            box-shadow: 0 0 30px rgba(196,154,245,0.45);
+            color: #0b0718;
+        }
+
+        /* Stages: */
+        .stages-intro {
+            display: grid;
+            grid-template-columns: 1.00fr 1.25fr;
+            gap: 3.00rem;
+            align-items: center;
+            padding-block: 2.00rem 1.00rem;
+        }
+        .stages-intro h2 {
+            font-size: var(--font-size-3);
+        }
+        .stages-text p {
+            color: var(--muted);
+            margin: 0;
+            max-width: 50ch;
+        }
+        .stages {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 0.70rem;
+        }
+        .stage {
+            display: flex;
+            gap: 1.00rem;
+            align-items: center;
+            padding: 0.95rem 1.15rem;
+            border-radius: var(--radius);
+            border: 1.00px solid var(--border);
+            background: var(--surface);
+        }
+        .stage strong {
+            display: block;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 1.15rem;
+        }
+        .stage span {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        /* Sections */
+        .section {
+            padding-top: 5.00rem;
+        }
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1.00rem;
+            margin-bottom: 1.60rem;
+            padding-bottom: 1.00rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-head h2 {
+            font-size: var(--font-size-3);
+        }
+        .section-head p {
+            color: var(--muted);
+            margin: 0;
+            max-width: 50ch;
+        }
+        .more {
+            color: var(--muted);
+            text-decoration: none;
+            white-space: nowrap;
+            font-size: 0.90rem;
+        }
+        .more:hover {
+            color: var(--text);
+        }
+        .grid {
+            display: grid;
+            gap: 1.3rem;
+        }
+        .grid-3 {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+        .grid-4 {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+        .section-split {
+            display: grid;
+            grid-template-columns: 1.00fr 1.10fr;
+            gap: 3.50rem;
+        }
+
+        .stack {
+            display: grid;
+            gap: 0.80rem;
+        }
+    </style>
 </Base>
