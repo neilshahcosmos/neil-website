@@ -323,5 +323,22 @@ const notes = math_notes().slice(0, 4);
             display: grid;
             gap: 0.80rem;
         }
+
+        @media (max-width: 760px) {
+            .stages-intro,
+            .section-split {
+                grid-template-columns: 1.00fr;
+                gap: 2.00rem;
+            }
+            .section-head {
+                flex-wrap: wrap;
+            }
+            .hero-inner {
+                padding-block: 3.50rem;
+            }
+            .section {
+                padding-top: 3.50rem;
+            }
+        }
     </style>
 </Base>

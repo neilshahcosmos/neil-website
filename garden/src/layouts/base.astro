@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/fraunces';
+import '@fontsource-variable/vollkorn';
 import '@fontsource/jetbrains-mono/400.css';
 import { pathHasLocale } from 'astro:i18n';
 import '../styles/global.css'
@@ -160,6 +161,23 @@ const path = Astro.url.pathname;
             font-weight: 500;
             white-space: nowrap;
         }
+        @media (max-width: 760px) {
+            .header-inner {
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                padding-block: 0.60rem;
+            }
+            .navigation {
+                width: 100%;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            nav a {
+                padding: 0.40rem 0.65rem;
+                white-space: nowrap;
+            }
+        }
+
         .site-footer {
             margin-top: 5rem;
             border-top: 1px solid var(--border);
