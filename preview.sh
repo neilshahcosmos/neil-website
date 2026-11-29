@@ -8,6 +8,10 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/notes"
 
+# Grab anything you pushed from your other computer (codespace or desktop).
+# Never blocks the preview: if it can't pull, it says so and carries on.
+git pull --ff-only --quiet 2>/dev/null || echo "(couldn't auto-pull from GitHub; carrying on with what's here)"
+
 if [[ "${1:-}" == "garden" || "${1:-}" == "home" ]]; then
   cd "../${1}"
   [[ -d node_modules ]] || npm install

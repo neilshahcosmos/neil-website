@@ -1,0 +1,12 @@
+ ✦  neil-website codespace
+
+    ./preview.sh garden      main site, live preview (opens a tab)
+    ./preview.sh             math notes, live preview
+    ./preview.sh book        the book
+    ./new-note.sh <section> "Title"
+    ./publish.sh "message"   save + push + deploy
+
+ ★  Before you close the laptop:  ./publish.sh
+    (or just ask Claude to push.) That's the only sync step.
+
+    This codespace already pulled the latest from GitHub when it started.

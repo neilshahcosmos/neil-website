@@ -141,6 +141,26 @@ is linked; watch it under **Deploys**.
 Optional: pin `QUARTO_VERSION` in `netlify.toml` to the version you have
 locally so Netlify and your machine always agree.
 
+## Working from the laptop (GitHub Codespaces)
+
+The repo includes a `.devcontainer/` setup, so a full working copy (Node,
+Quarto, Python, VS Code extensions) runs in the cloud and opens in a browser
+tab. Nothing gets installed on the laptop.
+
+- **Open it**: on GitHub, **Code → Codespaces**. The first time, click
+  **Create codespace on main** (about 5 minutes to set up). After that, reopen
+  the same codespace from that menu, or from <https://github.com/codespaces>.
+  Bookmark that page on the laptop.
+- **Sync**: the codespace pulls from GitHub every time it starts, and
+  `preview.sh` / `publish.sh` pull too. The one habit to keep: run
+  `./publish.sh` before you close the laptop, and again on the desktop
+  before you switch back.
+- **Movie posters**: add the TMDB token once as a Codespaces secret named
+  `TMDB_TOKEN` (GitHub → Settings → Codespaces → Secrets, give it access to
+  this repo). Without it the site still works; posters are just skipped.
+- **Idle codespaces** stop by themselves after about 30 minutes and keep your
+  files. Pushed work is safe on GitHub either way.
+
 ## Daily workflow
 
 ```bash

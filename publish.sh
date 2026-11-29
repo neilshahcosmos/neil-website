@@ -44,6 +44,8 @@ else
 fi
 
 branch="$(git rev-parse --abbrev-ref HEAD)"
+echo "==> Syncing with GitHub (picks up work pushed from your other computer)"
+git pull --rebase --autostash origin "${branch}"
 echo "==> Pushing ${branch}"
 git push origin "${branch}"
 

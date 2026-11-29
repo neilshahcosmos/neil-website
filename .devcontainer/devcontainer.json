@@ -1,0 +1,53 @@
+// GitHub Codespaces / dev container setup for neil-website.
+// Open the repo on GitHub -> Code -> Codespaces -> "Create codespace on main".
+// Everything below installs itself; nothing is needed on the laptop but a browser.
+{
+  "name": "neil-website",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+
+  "features": {
+    // Quarto, for the math notes and the book.
+    "ghcr.io/rocker-org/devcontainer-features/quarto-cli:1": {
+      "version": "release"
+    }
+  },
+
+  // Runs once, when the codespace is first created.
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+
+  // Runs every time the codespace starts or wakes up: grab anything pushed
+  // from the desktop since last time, so this copy is never out of date.
+  "postStartCommand": "git pull --ff-only --quiet || echo '(could not auto-pull; run: git pull)'",
+
+  // Shown in the terminal each time you open the codespace.
+  "postAttachCommand": "cat .devcontainer/welcome.txt",
+
+  // Astro's dev server. Quarto previews get forwarded automatically too.
+  "forwardPorts": [4321],
+  "portsAttributes": {
+    "4321": { "label": "Main site (Astro)", "onAutoForward": "openPreview" }
+  },
+
+  // The token for movie posters lives in a Codespaces secret, never in git.
+  "secrets": {
+    "TMDB_TOKEN": {
+      "description": "TMDB API token for movie posters on the reviews pages (same value as garden/.env on your desktop)."
+    }
+  },
+
+  "customizations": {
+    "codespaces": {
+      "openFiles": [".devcontainer/welcome.txt"]
+    },
+    "vscode": {
+      "extensions": [
+        "quarto.quarto",
+        "astro-build.astro-vscode"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.eol": "\n"
+      }
+    }
+  }
+}
