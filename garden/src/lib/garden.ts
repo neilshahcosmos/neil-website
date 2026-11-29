@@ -104,6 +104,7 @@ export function get_poster(imdb: string): Promise<string | undefined> {
 
 async function fetch_poster(imdb: string): Promise<string | undefined> {
     const token = import.meta.env.TMDB_TOKEN;
+    console.log('[posters] token length:', token?.length, 'starts:', token?.slice(0, 4), 'ends:', token?.slice(-4));
     if (!token) {
         console.warn('[posters] TMDB_TOKEN is not set, skipping posters');
         return undefined;
@@ -115,7 +116,7 @@ async function fetch_poster(imdb: string): Promise<string | undefined> {
             { headers: { Authorization: `Bearer ${token}` } }
         );
         if (!result.ok)
-            throw new Error(`HTTP ${result.status}`);
+            throw new Error(`HTTP ${result.status}: ${await result.text()}`);
 
         const json = await result.json();
         const hit = json.movie_results?.[0] ?? json.tv_results?.[0];
