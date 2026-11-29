@@ -22,7 +22,7 @@
     --link: #b9b2ff;
 
     --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-    --font-body: 'Vollkorn Variable', 'Iowan Old Style', Georgia, serif;
+    --font-body: 'Recursive Variable', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
 
     --font-size-0: clamp(1.00rem, 0.90rem + 0.20vw, 1.10rem);
@@ -36,6 +36,8 @@
     --wide: 1200px;
     --prose: 70ch;
     color-scheme: dark;
+
+    --casual: 0.5;
 }
 
 /*  ====================================================================================================
@@ -58,6 +60,7 @@ body {
     font-family: var(--font-body);
     font-size: var(--font-size-0);
     line-height: 1.65;
+    font-variation-settings: "CASL" var(--casual);
 }
 
 a {
