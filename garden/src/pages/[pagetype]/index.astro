@@ -22,7 +22,7 @@ const label = PAGE_TYPE_LABEL[page_type];
         </header>
         {
             entries_list.length === 0 ? (
-                <p class="empty">Nothing here yet! The first thought is still a cloud of gas</p>
+                <p class="empty">Nothing here yet! The first {label.one.toLowerCase()} is still a cloud of gas</p>
             ) : (
                 <div class:list={['list', `list-feature`]}>
                     {

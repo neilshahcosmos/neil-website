@@ -2,7 +2,7 @@
 import { render } from "astro:content";
 import Base from '../../layouts/base.astro'
 import Rating from '../../components/rating.astro'
-import { all_entries, fmt_date } from "../../lib/garden";
+import { all_entries, fmt_date, PAGE_TYPE_LABEL } from "../../lib/garden";
 
 export async function getStaticPaths() {
     const entries = await all_entries();
@@ -27,7 +27,7 @@ const { Content } = await render(entry);
         <!-- content -->
         <div class:list={['wrap', 'entry-inner', { 'has-cover': data.cover }]}>
             <header class="entry-head">
-                <a class="eyebrow" href="/thoughts/">Thought</a>
+                <a class="eyebrow" href=`/${entry.collection}/`>{PAGE_TYPE_LABEL[entry.collection].many}</a>
                 <h1>{data.title}</h1>
 
                 {entry.collection === 'reviews' && 'rating' in data && (
@@ -43,6 +43,25 @@ const { Content } = await render(entry);
                         {fmt_date(data.date)}
                     </span>
                 </div>
+
+                {entry.collection === 'projects' && (entry.data.live || entry.data.repo) && (
+                    <div class="project-links">
+                        {entry.data.live && 
+                            <a class="btn btn-primary" href={entry.data.live}>
+                                {entry.data.kind === 'game' ? 'Play it!' : 'Open it!'} →
+                            </a>
+                        }
+                        {entry.data.repo && 
+                            <a class="btn" href={entry.data.repo}>Source Code</a>
+                        }
+                    </div>
+                )}
+                {data.example && (
+                    <p class="example-notee">
+                        This is example content! here to show how this kind of page looks.
+                        <code>home/src/content/{entry.collection}/{entry.id}.md</code>
+                    </p>
+                )}
             </header>
             
             <div class="prose">

@@ -29,10 +29,6 @@
     let width = 0;
     let height = 0;
     let pixel_ratio = 1;
-    let mx = 0;
-    let my = 0;
-    let px = 0;
-    let py = 0;
 
     type Star = {
         x: number;
@@ -90,8 +86,6 @@
 
     function draw(t: number) {
         context.clearRect(0, 0, width, height);
-        px += 0.04 * (mx - px);
-        py += 0.04 * (my - py);
 
         for (const star of stars) {
             if (!reduce) {
@@ -100,8 +94,8 @@
                     star.x = 2.00 + width;
                 }
             }
-            const x = star.x + 18.00 * px * star.depth;
-            const y = star.y + 12.00 * py * star.depth;
+            const x = star.x;
+            const y = star.y;
             const alpha = reduce ? 0.80 : (0.45 + 0.55 * (0.50 + 0.50 * Math.sin(t / 1000 * star.sp + star.tw)));
             context.globalAlpha = (0.35 + 0.65 *  star.depth) * alpha;
             context.fillStyle = `rgb(${star.hue})`;

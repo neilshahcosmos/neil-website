@@ -9,8 +9,9 @@ import "../styles/global.css";
 import { 
     get_url_from_entry, 
     fmt_date, 
+    get_poster,
     type Entry,
-    PAGE_TYPE_LABEL 
+    PAGE_TYPE_LABEL, 
 } from '../lib/garden';
 
 import Badge from './badge.astro';
@@ -28,6 +29,11 @@ const {
 } = Astro.props;
 
 const data = entry.data;
+const poster = entry.collection === 'reviews' ? (
+    data.cover ?? (
+        'imdb' in data && data.imdb ? await get_poster(data.imdb) : undefined
+    )
+) : undefined;
 const href = get_url_from_entry(entry);
 const page_type_label = PAGE_TYPE_LABEL[entry.collection].one;
 ---
@@ -42,12 +48,18 @@ const page_type_label = PAGE_TYPE_LABEL[entry.collection].one;
 
 {variant === 'review' && (
     <a class="review" href={href} data-preview>
-        <div class="review-head">
-            {'film' in data && <span class="review-film">{data.film}</span>}
-            {'year' in data && <span class="review-year">{data.year}</span>}
+        <div class="poster">
+            {poster ? <img src={poster} alt="" loading="lazy" /> 
+                    : <div class="poster-fallback"></div>}
         </div>
-        {'rating' in data && <Rating value={data.rating} />}
-        <p class="desc">{data.description}</p>
+        <div class="review-body">
+            <div class="review-head">
+                {'film' in data && <span class="review-film">{data.film}</span>}
+                {'year' in data && <span class="review-year">{data.year}</span>}
+            </div>
+            {'rating' in data && <Rating value={data.rating} />}
+            <p class="desc">{data.description}</p>
+        </div>
         {data.example && (
             <span class="example-tag">Example</span>
         )}
@@ -167,5 +179,70 @@ const page_type_label = PAGE_TYPE_LABEL[entry.collection].one;
     }
     .row-title {
         flex: 1;
+    }
+
+    /* reviews */
+    .review {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0.00rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        transition: transform 0.25s, border-color 0.25s, background 0.25s;
+    }
+    .review:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+        transform: translateY(-5.00px);
+    }
+    .poster {
+        aspect-ratio: 2.00 / 3.00;
+        border-radius: 8.00px;
+        overflow: hidden;
+        background: #08081a;
+        border-radius: 0.00;
+    }
+    .poster img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .poster-fallback {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 60% 40%, rgba(196,154,245,0.3), transparent 65%), #08081a;
+    }
+    .review-body {
+        padding: 0.90rem 1.00rem 1.10rem;
+    }
+    .review-film {
+        font-family: var(--font-display);
+        font-size: var(--font-size-1);
+        line-height: 1.15;
+    }
+    .review-year {
+        margin-left: 0.40rem;
+        font-display: var(--font-mono);
+        font-size: 1.00rem;
+        color: var(--faint);
+    }
+    .review .desc {
+        margin-top: 3.00rem 0.00 0.00;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.50;
+    }
+
+    .example-tag {
+        position: absolute;
+        top: 0.70rem;
+        right: 0.70rem;
+        font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.2em 0.6em; border-radius: 999px;
+    background: rgba(6,6,15,0.75); border: 1px dashed var(--faint); color: var(--muted);
     }
 </style>

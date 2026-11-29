@@ -1,6 +1,6 @@
 ---
 /*
- * Star rating out of 5, with half stars
+ * Star rating out of 10, with half stars
  */
 
  interface Props {
@@ -12,7 +12,7 @@ const {
     size = 15,
 } = Astro.props
 
-const stars = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) =>
+const stars = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) =>
     Math.max(0, Math.min(1, value - i))
 );
 const path = 'M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1 5.9 20.6l1.5-6.8-5.2-4.6 6.9-.7z';

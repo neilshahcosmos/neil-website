@@ -22,6 +22,7 @@ const common = {
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     stage: z.enum(STAGES).default('nebula'),
+    tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
     example: z.boolean().default(false)
 }
@@ -55,6 +56,8 @@ const projects = defineCollection({
     schema: z.object({ 
         ...common, 
         kind: z.enum(['code', 'game', 'tool', 'site', 'other']).default('code'),
+        live: z.string().optional(),
+        repo: z.string().optional(),
     }),
 });
 
@@ -70,6 +73,9 @@ const reviews = defineCollection({
         year: z.number(),
         director: z.string().optional(),
         rating: z.number().min(0).max(10),
+        imdb: z.string().regex(/tt\d+/, 'Use an IMDb link, or ID like tt0816692')
+                        .transform((s) => s.match(/tt\d+/)![0])
+                        .optional(),
     }),
 });
 

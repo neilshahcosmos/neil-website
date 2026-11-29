@@ -8,12 +8,44 @@ import BadgeIcon from '../../components/badgeicon.astro'
 import {
 	all_entries,
 	math_notes,
+tags,
 } from '../../lib/garden'
+
+const all = await all_entries();
+const notes = math_notes();
+const tag_list = [...(await tags()).entries()];
+
+const essays = all.filter((e) => e.collection === 'essays');
+const thoughts = all.filter((e) => e.collection === 'thoughts');
+const projects = all.filter((e) => e.collection === 'projects');
+const reviews = all.filter((e) => e.collection === 'reviews');
+const counts = {
+    essays: essays.length,
+    thoughts: thoughts.length,
+    projects: projects.length,
+    reviews: reviews.length,
+}
 ---
 
 <Base 
     title="The garden"
     description="Everything in Neil's digital garden!"
 >
+    <div class="wrap page">
+        <header class="page-head">
+            <p class="eyebrow">Everything, in one sky</p>
+            <h1>The Garden</h1>
+            <p class="leded">
+                Here are {all.length} pages and {notes.length} math notes, sorted by when they were last edited.
+                Filter by what they are, or what stage they're in. 
+            </p>
+        </header>
 
+        <div class="filters" role="group" aria-lable="Filter the Garden">
+            <div class="filter-group" data-group="page-type">
+                <button class="chip active" data-value="all">All</button>
+                
+            </div>
+        </div>
+    </div>
 </Base>

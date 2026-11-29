@@ -5,12 +5,14 @@ import BadgeIcon from '../components/badgeicon.astro'
 import Card from '../components/card.astro'
 import MathCard from '../components/mathcard.astro'
 
+import { STAGES } from '../content.config'
+
 import { 
     entries,
     math_notes,
-    STAGES, 
     STAGE_INFO, 
-    PAGE_TYPE_LABEL 
+    PAGE_TYPE_LABEL, 
+    tags
 } from '../lib/garden';
 
 const essays = (await entries('essays')).slice(0, 3);
@@ -18,6 +20,7 @@ const thoughts = (await entries('thoughts')).slice(0, 3);
 const projects = (await entries('projects')).slice(0, 3);
 const reviews = (await entries('reviews')).slice(0, 3);
 const notes = math_notes().slice(0, 4);
+const tag_list = [...(await tags()).entries()].slice(0, 15);
 ---
 
 <Base>
@@ -118,11 +121,28 @@ const notes = math_notes().slice(0, 4);
                     <h2>Projects &amp; Games</h2>
                     <p>{PAGE_TYPE_LABEL.projects.blurb}</p>
                 </div>
-                <a class="more" href="/essays/">All Projects →</a>
+                <a class="more" href="/projects/">All Projects →</a>
             </header>
             <div class="grid grid-3">
                 {
                     projects.map((e) => <Card entry={e} />)
+                }
+            </div>
+        </section>
+    )}
+
+    {reviews.length > 0 && (
+        <section class="wrap section">
+            <header class="section-head">
+                <div>
+                    <h2>Reviews</h2>
+                    <p>{PAGE_TYPE_LABEL.reviews.blurb}</p>
+                </div>
+                <a class="more" href="/reviews/">All Reviews →</a>
+            </header>
+            <div class="grid grid-posters">
+                {
+                    reviews.map((e) => <Card entry={e} variant='review' />)
                 }
             </div>
         </section>
@@ -306,6 +326,9 @@ const notes = math_notes().slice(0, 4);
         .grid {
             display: grid;
             gap: 1.3rem;
+        }
+        .grid-posters {
+            grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
         }
         .grid-3 {
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

@@ -11,10 +11,8 @@ import path from 'node:path'
 import matter from 'gray-matter'
 
 export type PageType = 'essays' | 'thoughts' | 'projects' | 'reviews';
-export type Stage = 'nebula' | 'protostar' | 'star';
 export type Entry = CollectionEntry<PageType>;
 
-export const STAGES: Stage[] = ['nebula', 'protostar', 'star'];
 export const PAGE_TYPES: PageType[] = ['essays', 'thoughts', 'projects', 'reviews'];
 
 export const PAGE_TYPE_LABEL: Record<PageType, { one: string; many: string; blurb: string; }> = {
@@ -36,7 +34,7 @@ export const PAGE_TYPE_LABEL: Record<PageType, { one: string; many: string; blur
     reviews: {
         one: 'Review',
         many: 'Reviews',
-        blurb: 'Films I\'ve watched and what I made of them!'
+        blurb: 'Films I\'ve watched and what I thought about them!'
     }
 }
 export const STAGE_INFO = {
@@ -73,9 +71,65 @@ export async function all_entries(): Promise<Entry[]> {
     return lists.flat().sort(by_date);
 }
 
-/*
+// Creates a map between tags and all their associated entries
+export async function tags(): Promise<Map<string, Entry[]>> {
+    const map = new Map<string, Entry[]>();
+
+    for (const entry of await all_entries()) {
+        for (const tag of entry.data.tags) {
+            if (!map.has(tag))
+                map.set(tag, []);
+            map.get(tag)?.push(entry);
+        }
+    }
+
+    const sorted = new Map([...map.entries()].sort((a, b) => 
+        (b[1].length - a[1].length) || a[0].localeCompare(b[0]) 
+    ));
+
+    return sorted;
+}
+
+/* ****************************************************************************************************
+ * IMDb support for reviews
+ * **************************************************************************************************** */
+
+const poster_cache = new Map<string, Promise<string | undefined>>();
+
+export function get_poster(imdb: string): Promise<string | undefined> {
+    if (!poster_cache.has(imdb))
+        poster_cache.set(imdb, fetch_poster(imdb));
+    return poster_cache.get(imdb)!;
+}
+
+async function fetch_poster(imdb: string): Promise<string | undefined> {
+    const token = import.meta.env.TMDB_TOKEN;
+    if (!token) {
+        console.warn('[posters] TMDB_TOKEN is not set, skipping posters');
+        return undefined;
+    }
+
+    try {
+        const result = await fetch(
+            `https://api.themoviedb.org/3/find/${imdb}?external_source=imdb_id`,
+            { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!result.ok)
+            throw new Error(`HTTP ${result.status}`);
+
+        const json = await result.json();
+        const hit = json.movie_results?.[0] ?? json.tv_results?.[0];
+        return hit?.poster_path ? `https://image.tmdb.org/t/p/w500${hit.poster_path}` : undefined;
+    } catch (err) {
+        console.warn(`[posters] Couldn't fetch poster for ${imdb}: `, err);
+    }
+    
+    return undefined;
+}
+
+/* ****************************************************************************************************
  * Math notes from the Quarto Project
- */
+ * **************************************************************************************************** */
 
 export interface MathNote {
     title: string;

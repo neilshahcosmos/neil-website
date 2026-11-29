@@ -3,11 +3,12 @@ title: Interstellar
 film: Interstellar
 year: 2014
 director: Christopher Nolan
-rating: 4.5
+rating: 9.0
 description: Example review. Replace this with a sentence on what you thought.
 date: 2026-11-21
 topics: [films, astrophysics]
 example: true
+imdb: https://www.imdb.com/title/tt0816692/
 ---
 
 <!-- EDIT ME: this is an example review to show the layout. Replace the text and rating
