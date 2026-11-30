@@ -104,7 +104,6 @@ export function get_poster(imdb: string): Promise<string | undefined> {
 
 async function fetch_poster(imdb: string): Promise<string | undefined> {
     const token = import.meta.env.TMDB_TOKEN;
-    console.log('[posters] token length:', token?.length, 'starts:', token?.slice(0, 4), 'ends:', token?.slice(-4));
     if (!token) {
         console.warn('[posters] TMDB_TOKEN is not set, skipping posters');
         return undefined;

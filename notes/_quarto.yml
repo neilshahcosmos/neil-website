@@ -1,10 +1,11 @@
 project:
   type: website
   # Rendered into ../dist/notes so the site is served at neilshahcosmos.com/notes/.
-  # The main site at the root of the domain lives in ../home (see netlify-build.sh).
+  # The main site at the root of the domain lives in ../garden (see netlify-build.sh).
   output-dir: ../dist/notes
   resources:
     - assets/images/**
+    - assets/fonts/**
   # Note: the book lives in _book/ as its own Quarto project. Directories that
   # start with "_" are ignored by this project, so it is rendered separately
   # (see netlify-build.sh / publish.sh) into ../dist/notes/book/.
@@ -17,13 +18,31 @@ website:
   search:
     location: navbar
     type: overlay
+  # The same header as the main site (garden/src/layouts/base.astro): star
+  # mark + "Neil Shah" linking home, then the garden's sections. "Notes" is a
+  # menu here so the sections and the book stay one click away.
+  # Links to the garden are full URLs (relative ones make Quarto scan the
+  # garden's files), so in a local preview they open the live site.
   navbar:
-    background: "#0d0b24"   # deep-space navy to match the banners (was: primary)
-    foreground: "#e8e6ff"
+    logo: assets/brand.svg
+    logo-alt: ""
+    logo-href: https://neilshahcosmos.com/
+    title: "Neil Shah"
     pinned: true
-    left:
+    right:
+      - text: "Garden"
+        href: https://neilshahcosmos.com/garden/
+      - text: "Essays"
+        href: https://neilshahcosmos.com/essays/
+      - text: "Thoughts"
+        href: https://neilshahcosmos.com/thoughts/
       - text: "Notes"
         menu:
+          - text: "All notes"
+            href: index.qmd
+          - text: "---"
+          - text: "Proofs"
+            href: proofs/index.qmd
           - text: "Set Theory"
             href: set-theory/index.qmd
           - text: "Algebra"
@@ -32,41 +51,66 @@ website:
             href: lie-theory/index.qmd
           - text: "Quantum Field Theory"
             href: qft/index.qmd
-      - text: "Book"
-        href: book/index.html
+          - text: "---"
+          - text: "The book"
+            href: book/index.html
+          - text: "About these notes"
+            href: about.qmd
+      - text: "Projects"
+        href: https://neilshahcosmos.com/projects/
+      - text: "Reviews"
+        href: https://neilshahcosmos.com/reviews/
       - text: "About"
-        href: about.qmd
+        href: https://neilshahcosmos.com/about/
+  page-footer:
+    left: |
+      **Neil Shah**
+      Notes on mathematics and physics · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Built with [Quarto](https://quarto.org)
     right:
+      - text: "Garden"
+        href: https://neilshahcosmos.com/garden/
+      - text: "Essays"
+        href: https://neilshahcosmos.com/essays/
+      - text: "Thoughts"
+        href: https://neilshahcosmos.com/thoughts/
+      - text: "Notes"
+        href: index.qmd
+      - text: "Projects"
+        href: https://neilshahcosmos.com/projects/
+      - text: "Reviews"
+        href: https://neilshahcosmos.com/reviews/
+      - text: "About"
+        href: https://neilshahcosmos.com/about/
       - icon: github
         href: https://github.com/neilshahcosmos
         aria-label: GitHub
-  page-footer:
-    left: "© Neil Shah · Notes licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)"
-    right: "Built with [Quarto](https://quarto.org)"
   page-navigation: true
   back-to-top-navigation: true
 
 format:
   html:
-    theme:
-      light: [litera, theme.scss]
-      dark: [darkly, theme.scss]
-    css: styles.css
+    # Dark only, like the garden. The look lives in theme.scss (shared with
+    # the book); fonts are the garden's own files in assets/fonts/.
+    theme: [darkly, theme.scss]
+    css: [assets/fonts/fonts.css, styles.css]
     toc: true
     toc-depth: 3
     toc-location: right
     number-sections: false
     html-math-method: mathjax
     include-before-body: _macros.html
+    include-after-body: _starfield.html
     code-copy: true
     link-external-newwindow: true
+    # Links to the main site aren't "external": open them in the same tab.
+    link-external-filter: '^(?:http:|https:)\/\/(?:www\.)?neilshahcosmos\.com'
     smooth-scroll: true
     fig-cap-location: bottom
     # Space-art banner behind each page's title block. Section folders override
     # this in their _metadata.yml; any page can override it in its front matter
     # with `title-block-banner: ../assets/images/banners/<file>.jpg` (or `false`).
     title-block-banner: assets/images/banner.jpg
-    title-block-banner-color: "#ffffff"
+    title-block-banner-color: "#ecebf7"
 
 # Theorem-style environments and cross-references work out of the box:
 #   ::: {#thm-schur}            -> Theorem 1 ... referenced with @thm-schur

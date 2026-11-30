@@ -1,93 +1,465 @@
 /*-- scss:defaults --*/
 
-// Fonts: a serif body so prose sits comfortably next to MathJax's serif math,
-// a mono face for code. Swap these freely; Google Fonts loads them.
-@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=JetBrains+Mono:wght@400;500&display=swap");
+// =============================================================================
+// Shared theme for the notes site AND the book (both list this file in their
+// _quarto.yml). It mirrors the garden (garden/src/styles/global.css): the same
+// deep-space palette, fonts and spacing, so /notes/ feels like part of the
+// main site. If you change a colour in the garden, change it here too.
+//
+// Fonts are self-hosted in assets/fonts/ (loaded via assets/fonts/fonts.css),
+// the same files the garden uses.
+// =============================================================================
 
-$font-family-base:      "Source Serif 4", Georgia, "Times New Roman", serif;
-$headings-font-family:  "Source Serif 4", Georgia, serif;
-$font-family-monospace: "JetBrains Mono", Consolas, monospace;
+// ---------- Palette (same names as the garden's CSS variables) ----------
+$garden-bg:            #06060f;
+$garden-bg-2:          #0b0b1c;
+$garden-border:        #1d1c33;   // ≈ rgba(170,165,255,0.13) over the bg
+$garden-border-strong: #343252;   // ≈ rgba(190,180,255,0.28) over the bg
+$garden-text:          #ecebf7;
+$garden-muted:         #a9a7c6;
+$garden-faint:         #737196;
+$garden-nebula:        #c49af5;
+$garden-protostar:     #ff9f80;
+$garden-star:          #ffd57e;
+$garden-ion:           #7fd8ea;
+$garden-rose:          #f39ec0;
+$garden-link:          #b9b2ff;
 
-$font-size-root:   18px;
-$line-height-base: 1.65;
-$headings-font-weight: 600;
-$headings-line-height: 1.2;
+// ---------- Bootstrap / Quarto variables ----------
+$body-bg:        $garden-bg;
+$body-color:     $garden-text;
+$text-muted:     $garden-muted;
+$border-color:   $garden-border;
 
-// Reading measure: keep lines from getting too long on wide screens.
-$grid-body-width: 760px;
+$primary:   $garden-nebula;
+$secondary: $garden-muted;
+$success:   $garden-ion;
+$info:      $garden-link;
+$warning:   $garden-star;
+$danger:    $garden-protostar;
+
+$link-color:            $garden-link;
+$link-hover-color:      #ffffff;
+$link-decoration:       underline;
+
+$font-family-sans-serif: "Recursive Variable", system-ui, sans-serif;
+$font-family-base:       "Recursive Variable", system-ui, sans-serif;
+$headings-font-family:   "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+$font-family-monospace:  "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+
+$font-size-root:       17px;
+$line-height-base:     1.65;
+$headings-font-weight: 500;
+$headings-line-height: 1.15;
+
+// Reading measure (the garden uses 70ch for prose).
+$grid-body-width: 740px;
+
+// Navbar, sidebar (book), footer
+$navbar-bg:  $garden-bg;
+$navbar-fg:  $garden-muted;
+$navbar-hl:  $garden-text;
+$sidebar-bg: $garden-bg;
+$sidebar-fg: $garden-muted;
+$sidebar-hl: $garden-text;
+$footer-bg:  $garden-bg;
+$footer-fg:  $garden-muted;
+
+// Dropdowns (the Notes menu) and search
+$dropdown-bg:               $garden-bg-2;
+$dropdown-border-color:     $garden-border-strong;
+$dropdown-link-color:       $garden-muted;
+$dropdown-link-hover-color: $garden-text;
+$dropdown-link-hover-bg:    rgba(255, 255, 255, 0.06);
+$dropdown-divider-bg:       $garden-border;
+$input-bg:                  $garden-bg-2;
+$input-border-color:        $garden-border-strong;
 
 // Code
-$code-font-size: 0.85em;
-$code-block-bg: rgba(0, 0, 0, 0.035);
+$code-color:        $garden-rose;
+$code-font-size:    0.85em;
+$code-block-bg:     rgba(255, 255, 255, 0.035);
+$code-block-border-left: $garden-border-strong;
+
+// Callouts: garden "light sources" instead of Bootstrap blue/green/orange
+$callout-color-note:      $garden-link;
+$callout-color-tip:       $garden-ion;
+$callout-color-warning:   $garden-star;
+$callout-color-important: $garden-rose;
+$callout-color-caution:   $garden-protostar;
 
 /*-- scss:rules --*/
+
+:root {
+  --bg: #{$garden-bg};
+  --bg-2: #{$garden-bg-2};
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --border: rgba(170, 165, 255, 0.13);
+  --border-strong: rgba(190, 180, 255, 0.28);
+  --text: #{$garden-text};
+  --muted: #{$garden-muted};
+  --faint: #{$garden-faint};
+  --nebula: #{$garden-nebula};
+  --protostar: #{$garden-protostar};
+  --star: #{$garden-star};
+  --ion: #{$garden-ion};
+  --rose: #{$garden-rose};
+  --link: #{$garden-link};
+  --font-display: #{$headings-font-family};
+  --font-mono: #{$font-family-monospace};
+  --radius: 15px;
+  --casual: 0.5;   // Recursive's CASL axis, as in the garden
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  font-variation-settings: "CASL" var(--casual);
+}
+
+// Let the starfield (see _starfield.html) show through the page.
+// (background-color only: the title banners carry .page-columns too, and a
+// `background` shorthand here would wipe their images.)
+#quarto-content, main.content, .page-columns, #quarto-document-content,
+#quarto-margin-sidebar, #quarto-sidebar, .sidebar, .footer, .nav-footer {
+  background-color: transparent !important;
+}
+.starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+a { text-underline-offset: 0.2em; }
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 { color: var(--text); }
+
+::selection { background: rgba(196, 154, 245, 0.35); }
+
+// ---------- Header: the garden's sticky, blurred bar ----------
+#quarto-header {
+  background: rgba(6, 6, 15, 0.8);
+  backdrop-filter: blur(15px) saturate(140%);
+  -webkit-backdrop-filter: blur(15px) saturate(140%);
+  border-bottom: 2px solid rgba(170, 165, 255, 0.1);
+}
+#quarto-header .navbar {
+  background: transparent !important;
+  min-height: 64px;
+  padding-block: 0;
+}
+// Same width as the garden's .wrap
+#quarto-header .navbar-container {
+  width: min(100% - 2.5rem, 1200px);
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+// Brand: star mark + "Neil Shah" in Fraunces
+#quarto-header .navbar-brand-container { margin-inline: 0 auto !important; }
+#quarto-header .navbar-brand {
+  color: var(--text) !important;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-right: 0;
+  padding-block: 0;
+}
+#quarto-header .navbar-brand-logo { padding-right: 0.5rem; }
+#quarto-header .navbar-logo {
+  height: 22px;
+  width: 22px;
+  max-height: none;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#quarto-header .navbar-brand-container:hover .navbar-logo {
+  transform: rotate(45deg) scale(1.5);
+}
+// Nav links: the garden's pills
+#quarto-header .navbar-nav { gap: 0.2rem; }
+#quarto-header .navbar-nav .nav-link {
+  padding: 0.4rem 0.7rem !important;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: transform 0.6s, color 0.2s, background 0.2s;
+}
+#quarto-header .navbar-nav .nav-link:hover,
+#quarto-header .navbar-nav .nav-link:focus-visible {
+  color: var(--text);
+  background: var(--surface-hover);
+  transform: translateY(-3px);
+}
+// Every page here is part of Notes, so its menu always shows as current,
+// like the garden highlights the section you're in.
+#quarto-header #nav-menu-notes,
+#quarto-header .navbar-nav .nav-link.active {
+  color: var(--text);
+  background: rgba(196, 154, 245, 0.1);
+}
+#quarto-header .dropdown-menu {
+  border-radius: 12px;
+  padding: 0.4rem;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+#quarto-header .dropdown-item {
+  border-radius: 8px;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.8rem;
+}
+#quarto-header .dropdown-item.active,
+#quarto-header .dropdown-item:active {
+  color: var(--text);
+  background: rgba(196, 154, 245, 0.14);
+}
+// Mobile menu button, styled like the garden's (and on the right, like there)
+#quarto-header .navbar-toggler { order: 10; margin-left: 0.5rem; }
+#quarto-header .navbar-toggler {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+}
+@media (max-width: 991.98px) {
+  #quarto-header .navbar-collapse { padding-bottom: 0.75rem; }
+  #quarto-header .navbar-nav .nav-link { padding: 0.7rem 0.9rem !important; font-size: 1.05rem; }
+}
+
+// ---------- Footer: like the garden's ----------
+.nav-footer {
+  margin-top: 5rem;
+  border-top: 1px solid var(--border);
+  padding-block: 2.5rem 3rem;
+  font-size: 0.9rem;
+  align-items: flex-start;
+  min-height: 0;
+  // Same width as the header
+  width: min(100% - 2.5rem, 1200px);
+  margin-inline: auto;
+  padding-inline: 0;
+  color: var(--muted);
+}
+.nav-footer-left { text-align: left; flex: 1.4 1 0; }
+.nav-footer-right { flex: 1.6 1 0; }
+.nav-footer-center { display: none; }
+.nav-footer-left p { margin: 0; }
+.nav-footer-left strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+.nav-footer a { color: var(--muted); text-decoration: none; }
+.nav-footer a:hover { color: var(--text); }
+.nav-footer .nav-footer-right .footer-items { gap: 0.5rem 1.2rem; flex-wrap: wrap; justify-content: flex-end; }
+.nav-footer .nav-footer-right .nav-link { padding: 0; font-size: 0.9rem; }
+footer.footer { background: transparent; border: 0; }
+
+// Book breadcrumbs ("Foundations > 2 Groups"): the garden's mono eyebrow
+.quarto-page-breadcrumbs, .quarto-secondary-nav {
+  background: transparent !important;
+  border: 0 !important;
+}
+nav.quarto-page-breadcrumbs .breadcrumb {
+  background: transparent !important;
+  padding: 0 !important;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+nav.quarto-page-breadcrumbs .breadcrumb-item,
+nav.quarto-page-breadcrumbs .breadcrumb-item a,
+nav.quarto-page-breadcrumbs .breadcrumb-item + .breadcrumb-item::before { color: var(--faint); }
 
 // ---------- Prose rhythm ----------
 .content {
   h1 { margin-top: 0; }
-  h2 { margin-top: 2.2rem; margin-bottom: 0.8rem; }
-  h3 { margin-top: 1.6rem; margin-bottom: 0.6rem; font-style: italic; font-weight: 500; }
-  p  { margin-bottom: 1.1rem; }
+  h2 {
+    margin-top: 2.6rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    font-size: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { margin-top: 1.8rem; margin-bottom: 0.6rem; font-size: 1.3rem; font-style: italic; }
+  p  { margin-bottom: 1.15rem; }
 }
 
-.quarto-title .title { font-weight: 700; letter-spacing: -0.01em; }
-.quarto-title-meta  { font-size: 0.9rem; opacity: 0.75; }
-.description        { font-style: italic; opacity: 0.85; }
+// Title block (pages without a banner, e.g. the book)
+.quarto-title .title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.quarto-title .subtitle,
+.quarto-title .description,
+.quarto-title p.subtitle {
+  color: var(--muted);
+  font-family: inherit;
+  font-style: normal;
+  line-height: 1.5;
+}
 
 // ---------- Math ----------
-// Give display equations some air and keep long ones scrollable on phones.
+// Every displayed equation ($$ ... $$, \begin{equation}, align, gather, ...)
+// sits in a small patch of purple nebula with a few stars, so it stands out
+// from the page. Inline math ($...$) is left alone. Long equations scroll
+// sideways on phones instead of overflowing.
 mjx-container[display="true"] {
-  margin: 1.1em 0 !important;
+  margin: 1.4em 0 !important;
+  padding: 1.1em 1.4em !important;   // !important: MathJax's own CSS resets it
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.15em 0;
+  border: 1px solid rgba(196, 154, 245, 0.28);
+  border-radius: 12px;
+  background:
+    // a few faint stars
+    radial-gradient(circle at 7% 22%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 18% 78%, rgba(255, 240, 220, 0.5) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 34% 12%, rgba(210, 225, 255, 0.45) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 63% 85%, rgba(255, 255, 255, 0.5) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 81% 18%, rgba(225, 210, 255, 0.7) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 94% 64%, rgba(255, 255, 255, 0.45) 0 0.8px, transparent 1.4px),
+    // nebula glow: purple on the left, a touch of ion blue on the right
+    radial-gradient(ellipse 60% 120% at 12% 0%, rgba(196, 154, 245, 0.32), transparent 70%),
+    radial-gradient(ellipse 50% 110% at 92% 100%, rgba(127, 216, 234, 0.12), transparent 70%),
+    linear-gradient(135deg, rgba(52, 32, 100, 0.65), rgba(22, 15, 48, 0.7));
+  box-shadow:
+    inset 0 0 32px rgba(196, 154, 245, 0.07),
+    0 0 28px rgba(150, 110, 230, 0.08);
 }
 
 // ---------- Theorem environments ----------
-// Quarto emits: <div class="theorem" id="thm-..."><p><strong>Theorem 1 (Name)</strong> ...
+// Quarto emits: <div class="theorem" id="thm-..."><p><span class="theorem-title">Theorem 1 (Name)</span> ...
+// Each kind gets one of the garden's "light sources".
 .theorem, .lemma, .corollary, .proposition, .conjecture, .definition,
 .example, .exercise, .remark, .solution {
-  margin: 1.4rem 0;
-  padding: 0.9rem 1.1rem;
-  border-left: 3px solid var(--bs-primary);
-  background: rgba(var(--bs-primary-rgb), 0.045);
-  border-radius: 0 4px 4px 0;
+  --accent: var(--nebula);
+  --accent-rgb: 196, 154, 245;
+  margin: 1.6rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.07), rgba(255, 255, 255, 0.02) 70%);
 
-  > p:last-child { margin-bottom: 0; }
-  .theorem-title { font-weight: 600; }
+  > p:last-child, > ol:last-child, > ul:last-child { margin-bottom: 0; }
+  .theorem-title, .definition-title, .example-title, .exercise-title, .remark-title {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-style: normal;
+  }
 }
+.definition                     { --accent: var(--ion);       --accent-rgb: 127, 216, 234; }
+.example, .exercise, .solution  { --accent: var(--star);      --accent-rgb: 255, 213, 126; }
+.remark, .conjecture            { --accent: var(--protostar); --accent-rgb: 255, 159, 128; }
 
-.definition { border-left-color: var(--bs-success); background: rgba(var(--bs-success-rgb), 0.05); }
-.example, .exercise { border-left-color: var(--bs-secondary); background: rgba(var(--bs-secondary-rgb), 0.06); }
-.remark { border-left-color: var(--bs-warning); background: rgba(var(--bs-warning-rgb), 0.06); }
-
-// Theorem bodies are set in italic by many styles; keep upright for readability
-// but italicise the statement of theorems/lemmas/propositions as in print.
+// Italicise the statement of theorems/lemmas/propositions as in print.
 .theorem, .lemma, .proposition, .corollary {
   > p { font-style: italic; }
   .theorem-title { font-style: normal; }
 }
 
 .proof {
-  margin: 1rem 0 1.6rem;
-  .proof-title { font-style: italic; font-weight: 500; }
+  margin: 1rem 0 1.8rem;
+  .proof-title { font-style: italic; font-weight: 600; color: var(--muted); }
   // Quarto appends the end-of-proof box via its own CSS.
 }
 
 // ---------- Callouts ----------
-.callout { margin: 1.4rem 0; }
-.callout .callout-title-container { font-weight: 600; }
+.callout {
+  margin: 1.6rem 0;
+  border-radius: 0 12px 12px 0 !important;
+  border: 1px solid var(--border) !important;
+  border-left-width: 3px !important;
+  background: var(--surface) !important;
+  overflow: hidden;
+}
+.callout.callout-titled .callout-header {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-bottom: 1px solid var(--border);
+}
+.callout .callout-title-container {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+}
+.callout-note      { border-left-color: var(--link) !important; }
+.callout-tip       { border-left-color: var(--ion) !important; }
+.callout-warning   { border-left-color: var(--star) !important; }
+.callout-important { border-left-color: var(--rose) !important; }
+.callout-caution   { border-left-color: var(--protostar) !important; }
 
-// ---------- Listings (section index pages) ----------
-.quarto-listing-default .listing-title { font-weight: 600; }
-.quarto-listing-default .listing-description { opacity: 0.8; }
+// ---------- Code ----------
+div.sourceCode, pre.sourceCode {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
 
-// ---------- Navbar ----------
-.navbar .navbar-brand { font-weight: 700; letter-spacing: 0.01em; }
+// ---------- Sidebar + table of contents ----------
+#TOC, nav[role="doc-toc"] {
+  .toc-actions, h2#toc-title {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--faint);
+    border: 0;
+  }
+  a.nav-link { color: var(--muted); font-size: 0.85rem; }
+  a.nav-link:hover { color: var(--text); }
+  a.nav-link.active { color: var(--text); border-left-color: var(--nebula) !important; }
+}
+.sidebar-navigation .sidebar-item a,
+.sidebar-navigation .sidebar-item .sidebar-item-text { color: var(--muted); }
+.sidebar-navigation .sidebar-item a.active,
+.sidebar-navigation .sidebar-item a.active .sidebar-item-text { color: var(--nebula); }
+.sidebar-navigation .sidebar-item a:hover .sidebar-item-text { color: var(--text); }
+#quarto-sidebar.docked { border-right: 1px solid var(--border); }
+.sidebar-title { font-family: var(--font-display); font-weight: 500; }
 
-// ---------- Footnotes & misc ----------
-.footnotes { font-size: 0.9rem; }
-blockquote { border-left: 3px solid rgba(0,0,0,0.15); padding-left: 1rem; opacity: 0.9; }
+// ---------- Search ----------
+#quarto-header #quarto-search .aa-DetachedSearchButton { background: transparent !important; border: 0 !important; }
+#quarto-search .aa-DetachedSearchButton,
+.aa-Form { background: var(--bg-2) !important; border-color: var(--border-strong) !important; }
+.aa-Panel, .aa-DetachedContainer { background: var(--bg-2) !important; border-color: var(--border-strong) !important; }
+
+// ---------- Listings (category pills, list layout) ----------
+.quarto-category, .listing-category {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 999px !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--muted) !important;
+  background: var(--surface) !important;
+  padding: 0.15rem 0.6rem !important;
+  opacity: 1 !important;
+}
+.quarto-listing-default .listing-title { font-family: var(--font-display); font-weight: 500; }
+.quarto-listing-default .listing-description { color: var(--muted); }
+
+// ---------- Footnotes, quotes, misc ----------
+.footnotes { font-size: 0.9rem; color: var(--muted); }
+blockquote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 1rem;
+  color: var(--muted);
+}
+hr { border-color: var(--border); opacity: 1; }
+#refs, .references { font-size: 0.92rem; color: var(--muted); }
 
 // Hidden container holding the shared LaTeX macro definitions (_macros.html).
 // MathJax still processes it.
@@ -97,4 +469,4 @@ blockquote { border-left: 3px solid rgba(0,0,0,0.15); padding-left: 1rem; opacit
 .content table { font-size: 0.95em; margin: 1.2rem auto; }
 .content table th { font-weight: 600; }
 .content figure { margin: 1.4rem auto; }
-.content figcaption { font-size: 0.9rem; opacity: 0.8; text-align: center; }
+.content figcaption { font-size: 0.9rem; color: var(--muted); text-align: center; }

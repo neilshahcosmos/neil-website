@@ -18,6 +18,7 @@ book:
   date: today
   date-format: "D MMMM YYYY"
   site-url: https://neilshahcosmos.com/notes/book/
+  favicon: ../assets/favicon.svg
   chapters:
     - index.qmd
     - part: "Foundations"
@@ -25,32 +26,83 @@ book:
         - linear-algebra.qmd
         - groups.qmd
     - references.qmd
+  # Same header as the notes site and the garden (see ../_quarto.yml).
+  # Paths are relative to the book's root, which is served at /notes/book/.
+  navbar:
+    logo: ../assets/brand.svg
+    logo-alt: ""
+    logo-href: https://neilshahcosmos.com/
+    title: "Neil Shah"
+    pinned: true
+    right:
+      - text: "Garden"
+        href: https://neilshahcosmos.com/garden/
+      - text: "Essays"
+        href: https://neilshahcosmos.com/essays/
+      - text: "Thoughts"
+        href: https://neilshahcosmos.com/thoughts/
+      - text: "Notes"
+        menu:
+          - text: "All notes"
+            href: ../index.html
+          - text: "---"
+          - text: "Set Theory"
+            href: ../set-theory/index.html
+          - text: "Algebra"
+            href: ../algebra/index.html
+          - text: "Lie Theory"
+            href: ../lie-theory/index.html
+          - text: "Quantum Field Theory"
+            href: ../qft/index.html
+          - text: "---"
+          - text: "The book"
+            href: index.qmd
+          - text: "About these notes"
+            href: ../about.html
+      - text: "Projects"
+        href: https://neilshahcosmos.com/projects/
+      - text: "Reviews"
+        href: https://neilshahcosmos.com/reviews/
+      - text: "About"
+        href: https://neilshahcosmos.com/about/
   sidebar:
     style: docked
     search: true
-    tools:
-      - icon: house
-        href: https://neilshahcosmos.com/notes/
-        text: "Back to the notes"
   page-footer:
-    left: "© Neil Shah · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)"
-    right: "Built with [Quarto](https://quarto.org)"
+    left: |
+      **Neil Shah**
+      Group Theory for Quantum Field Theory · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Built with [Quarto](https://quarto.org)
+    right:
+      - text: "Garden"
+        href: https://neilshahcosmos.com/garden/
+      - text: "Notes"
+        href: ../index.html
+      - text: "About"
+        href: https://neilshahcosmos.com/about/
+      - icon: github
+        href: https://github.com/neilshahcosmos
+        aria-label: GitHub
 
 bibliography: ../references.bib
 
 format:
   html:
-    theme:
-      light: [litera, ../theme.scss]
-      dark: [darkly, ../theme.scss]
+    # Dark only, like the garden and the notes; shares ../theme.scss.
+    theme: [darkly, ../theme.scss]
+    # The fonts and the navbar logo are served from the notes site
+    # (/notes/assets/), so `quarto preview _book` on its own shows fallback
+    # fonts; `./preview.sh all` and the live site show the real ones.
+    css: ../assets/fonts/fonts.css
     html-math-method: mathjax
     include-before-body: ../_macros.html
+    include-after-body: ../_starfield.html
     toc: true
     toc-depth: 3
     number-sections: true
     number-depth: 2
     code-copy: true
     link-external-newwindow: true
+    link-external-filter: '^(?:http:|https:)\/\/(?:www\.)?neilshahcosmos\.com'
 
   # PDF output. Commented out so the Netlify build (which has no LaTeX) stays
   # fast and simple. To build locally: `quarto install tinytex`, uncomment,

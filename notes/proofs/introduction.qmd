@@ -1,0 +1,9 @@
+---
+title: "Introduction"
+description: "Introduction"
+date: 2026-11-19
+categories: [lie-groups, su(2), so(3), spin]
+image: /assets/images/thumbnails/su2-covers-so3.jpg
+---
+
+Test!
