@@ -13,13 +13,15 @@ interface Props {
     image?: string;
     stage?: string;
     page_type?: string;
+    starfield?: boolean;
 }
 const {
     title,
     description = "Neil Shah's digital garden: notes on mathematics and physics",
     image = '/images/og-default.jpg',
     stage,
-    page_type
+    page_type,
+    starfield = true,
 } = Astro.props;
 const fulltitle = title ? `${title} · Neil Shah` : "Neil Shah"
 
@@ -29,6 +31,7 @@ const nav = [
     { href: '/thoughts/', label: 'Thoughts' },
     { href: '/notes/',    label: 'Notes' },
     { href: '/projects/', label: 'Projects' },
+    { href: '/code/',     label: 'Code' },
     { href: '/reviews/',  label: 'Reviews' },
     { href: '/about/',    label: 'About' },
 ]
@@ -50,7 +53,7 @@ const path = Astro.url.pathname;
     </head>
 
     <body>
-        <Starfield />
+        {starfield && <Starfield />}
         <header class="site-header">
             <div class="wrap header-inner">
                 <a class="brand" href="/" aria-label="Neil Shah Home">
@@ -125,7 +128,7 @@ const path = Astro.url.pathname;
             });
 
             // if the window is resized back to desktop width, reset the meny
-            matchMedia('(mind-width: 761px)').addEventListener('change', (e) => {
+            matchMedia('(min-width: 761px)').addEventListener('change', (e) => {
                 if (e.matches)
                     set_open(false);
             })

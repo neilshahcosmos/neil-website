@@ -58,6 +58,7 @@ const projects = defineCollection({
         kind: z.enum(['code', 'game', 'tool', 'site', 'other']).default('code'),
         live: z.string().optional(),
         repo: z.string().optional(),
+        play: z.string().optional(), // folder in public/code/play that holds compiled game
     }),
 });
 

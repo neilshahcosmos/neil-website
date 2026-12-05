@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/base.astro'
+import {
+    entries,
+    get_url_from_entry,
+} from '../../lib/garden'
+
+export async function getStaticPaths() {
+    const games = (await entries('projects')).filter((entry) => entry.data.play);
+    return games.map((entry) => ({
+        params: { slug: entry.id },
+        props: { entry }
+    }));
+}
+
+const { entry } = Astro.props
+---
+
+<Base
+    title={entry.data.title}
+    description={entry.data.description}
+    starfield={false}
+>
+    <nav class="wrap bar">
+        <a href="/code/">← All games</a>
+        <a href={get_url_from_entry(entry)}>How I made it →</a>
+        <button id="fullscreen">Fullscreen</button>
+    </nav>
+    <iframe id="game" src={`/code/play/${entry.data.play}/index.html`} title={entry.data.title} allow="fullscreen"></iframe>
+</Base>
+
+<script>
+    const game = document.getElementById('game') as HTMLIFrameElement;
+    game.addEventListener('load', () => game.focus());
+    document.getElementById('fullscreen')?.addEventListener('click', () => game.requestFullscreen());
+</script>
+
+<style>
+    .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.00rem;
+        padding-block: 0.80rem;
+    }
+    .bar a {
+        color: var(--muted);
+        text-decoration: none;
+    }
+    .bar a:hover {
+        color: var(--text);
+    }
+    .bar button {
+        background: none;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 0.35rem 0.90rem;
+        cursor: pointer;
+    }
+    #game {
+        display: block;
+        width: 100%;
+        height: min(78.00vh, 820.00px);
+        border: 0;
+        background: #000000;
+    }
+</style>

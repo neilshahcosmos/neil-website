@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/base.astro'
+import Badge from '../../components/badge.astro'
+import {
+    entries
+} from '../../lib/garden'
+
+const games = (await entries('projects')).filter((entry) => entry.data.play);
+---
+
+<Base
+    title="Code"
+    description='Games and sims! They run right in your browser'
+>
+    <section class="wrap hero">
+        <p class="eyebrow">Things you can play</p>
+        <h1>Code</h1>
+        <p class="lede">Games and sims! They run right in your browser</p>
+    </section>
+
+    <section class="wrap grid">
+        {games.map((entry) => (
+            <a class="tile" href={`/code/${entry.id}/`} title={entry.data.description}>
+                {entry.data.cover ? <img src={entry.data.cover} alt="" loading="lazy" />
+                                  : <div class="tile-placeholder" aria-hidden="true"></div>}
+                <div class="tile-meta">
+                    <span class="tile-title">{entry.data.title}</span>
+                    <Badge stage={entry.data.stage} />
+                </div>
+            </a>
+        ))}
+    </section>
+</Base>
+
+<style>
+    .hero {
+        text-align: center;
+        padding-block: 4.00rem 2.50rem;
+    }
+    .hero h1 {
+        font-family: var(--font-display);
+        font-size: clamp(3.00rem, 9.00vw, 6.50rem);
+        margin: 0.10em 0.00;
+    }
+    .lede {
+        color: var(--muted);
+        margin: 0.00;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(300.00px, 100%), 1.00fr));
+        gap: 1.50rem;
+        padding-bottom: 3.00rem;
+    }
+    .tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        color: var(--text);
+        text-decoration: none;
+        transition: transform 0.20s ease, box-shadow 0.20s ease;
+    }
+    .tile:hover {
+        transform: translateY(-10.00px) rotate(-0.60deg);
+        box-shadow: 0.00 12.00px 32.00px color-mix(in srgb, var(--nebula) 35.00%, transparent);
+    }
+    .tile-meta {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.80rem 1.00rem;
+    }
+    .tile img, .tile-placeholder {
+        width: 100.00%;
+        aspect-ratio: 1.00;
+        object-fit: cover;
+        display: block;
+    }
+    .tile-placeholder {
+        background: radial-gradient(circle at 30.00% 30.00%, var(--nebula), var(--bg) 70.00%);
+    }
+    .tile-title {
+        font-weight: 600.00;
+    }
+    .badge {
+        position: absolute;
+        top: 0.60rem;
+        right: 0.60rem;
+        font-size: 0.75rem;
+        padding: 0.20rem 0.50rem;
+        border-radius: 999px;
+        background: rgba(6.00, 6.00, 15.00, 0.70);
+        color: var(--muted);
+    }
+</style>
